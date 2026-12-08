@@ -5,6 +5,7 @@ public class PriorityPrintJob extends printJob {
 
     private String printType;
     private int priorityLevel;
+    private String jobStatus = "Waiting";
 
     // Constructor
     public PriorityPrintJob(String jobID, String customerName,
@@ -74,5 +75,34 @@ public double getPrintingCost() {
     }
 
     return printingCost + getPriorityFee();
+}
+// Returns the current job status
+public String getJobStatus() {
+    return jobStatus;
+}
+
+// Updates the job status
+public void setJobStatus(String jobStatus) {
+
+    if (jobStatus == null) {
+        throw new IllegalArgumentException(
+            "Job status cannot be empty."
+        );
+    }
+
+    if (!jobStatus.equals("Waiting")
+            && !jobStatus.equals("Printing")
+            && !jobStatus.equals("Completed")) {
+        throw new IllegalArgumentException(
+            "Invalid job status."
+        );
+    }
+
+    this.jobStatus = jobStatus;
+}
+
+// Checks if the job is already completed
+public boolean isCompleted() {
+    return jobStatus.equals("Completed");
 }
 }
