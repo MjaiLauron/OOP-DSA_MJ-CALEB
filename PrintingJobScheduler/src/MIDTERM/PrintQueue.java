@@ -162,4 +162,32 @@ public class PrintQueue {
     count = 0;
     }
     
+    
+    // Sorts waiting print jobs by Job ID using Insertion Sort
+    public printJob[] insertionSortByJobID() {
+
+        // Get a separate array of waiting jobs
+        printJob[] sortedJobs = getWaitingJobs();
+
+        // Perform Insertion Sort
+        for (int i = 1; i < sortedJobs.length; i++) {
+
+            printJob key = sortedJobs[i];
+            int j = i - 1;
+
+            // Move jobs with greater Job IDs one position ahead
+            while (j >= 0 &&
+                    sortedJobs[j].getJobID().compareToIgnoreCase(key.getJobID()) > 0) {
+
+                sortedJobs[j + 1] = sortedJobs[j];
+                j--;
+            }
+
+            // Insert the current job into its correct position
+            sortedJobs[j + 1] = key;
+        }
+
+        return sortedJobs;
+    }
+
 }

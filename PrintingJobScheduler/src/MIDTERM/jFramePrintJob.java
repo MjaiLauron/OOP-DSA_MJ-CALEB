@@ -61,6 +61,7 @@ private PrintQueue printQueue = new PrintQueue();
         lblStatus = new javax.swing.JLabel();
         btnViewNext = new javax.swing.JButton();
         btnClearQueue = new javax.swing.JButton();
+        btnSortJobs = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Printing Job Scheduler");
@@ -181,7 +182,7 @@ private PrintQueue printQueue = new PrintQueue();
             pnlWaitingJobsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlWaitingJobsLayout.createSequentialGroup()
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(8, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pnlSearchJob.setBorder(javax.swing.BorderFactory.createTitledBorder("SEARCH PRINT JOB"));
@@ -255,6 +256,14 @@ private PrintQueue printQueue = new PrintQueue();
             }
         });
 
+        btnSortJobs.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnSortJobs.setText("SORT JOBS BY ID");
+        btnSortJobs.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSortJobsActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -267,17 +276,21 @@ private PrintQueue printQueue = new PrintQueue();
                     .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(pnlSearchJob, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(btnDisplayJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(btnProcessNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnViewNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(btnClearQueue, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                        .addComponent(btnClearQueue, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
+            .addGroup(layout.createSequentialGroup()
+                .addGap(343, 343, 343)
+                .addComponent(btnSortJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -287,8 +300,8 @@ private PrintQueue printQueue = new PrintQueue();
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(pnlJobInformation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(pnlSearchJob, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -297,8 +310,10 @@ private PrintQueue printQueue = new PrintQueue();
                     .addComponent(btnClearQueue)
                     .addComponent(btnViewNext))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSortJobs)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblStatus)
-                .addContainerGap())
+                .addGap(27, 27, 27))
         );
 
         pack();
@@ -739,6 +754,32 @@ javax.swing.JOptionPane.showMessageDialog(
         lblStatus.setText("All waiting print jobs have been cleared.");
         }
     }//GEN-LAST:event_btnClearQueueActionPerformed
+
+    private void btnSortJobsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSortJobsActionPerformed
+        // TODO add your handling code here:
+        
+    // Sort waiting jobs using Insertion Sort
+    printJob[] sortedJobs = printQueue.insertionSortByJobID();
+
+    // Clear the existing table rows
+    javax.swing.table.DefaultTableModel model =
+            (javax.swing.table.DefaultTableModel) tblWaitingJobs.getModel();
+
+    model.setRowCount(0);
+
+    // Display sorted jobs
+    for (printJob job : sortedJobs) {
+        model.addRow(new Object[]{
+            job.getJobID(),
+            job.getCustomerName(),
+            job.getPrintType(),
+            job.getCopies()
+        });
+    }
+
+    lblStatus.setText("Waiting jobs sorted by Job ID using Insertion Sort.");
+
+    }//GEN-LAST:event_btnSortJobsActionPerformed
         // Displays all waiting print jobs in the JTable
     private void displayWaitingJobs() {
 
@@ -797,6 +838,7 @@ javax.swing.JOptionPane.showMessageDialog(
     private javax.swing.JButton btnDisplayJobs;
     private javax.swing.JButton btnProcessNext;
     private javax.swing.JButton btnSearchJob;
+    private javax.swing.JButton btnSortJobs;
     private javax.swing.JButton btnViewNext;
     private javax.swing.JComboBox<String> cmbPrintType;
     private javax.swing.JLabel jLabel1;
