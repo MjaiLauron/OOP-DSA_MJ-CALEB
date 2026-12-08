@@ -1,7 +1,7 @@
 
 package MIDTERM;
 
-public class printJob {
+public abstract class printJob {
 
     // Private attributes
     private String jobID;
@@ -65,10 +65,8 @@ public class printJob {
         return copies > 0;
     }
     
-    // Default print type
-    public String getPrintType() {
-        return "General";
-    }
+    // Abstract method for identifying the print type
+public abstract String getPrintType();
 
     // Setter methods
     public void setJobID(String jobID) {
@@ -118,10 +116,8 @@ public class printJob {
             + "\nTotal Cost: ₱" + String.format("%.2f", getPrintingCost());
         }
     
-    // Returns the printing cost (overridden by child classes)
-    public double getPrintingCost() {
-        return 0.00;
-    }
+    // Abstract method for calculating printing cost
+public abstract double getPrintingCost();
     
     // Returns the category of the print job
     public String getJobCategory() {

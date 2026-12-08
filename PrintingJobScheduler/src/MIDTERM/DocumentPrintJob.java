@@ -1,4 +1,3 @@
-
 package MIDTERM;
 
 public class DocumentPrintJob extends printJob {
@@ -13,16 +12,26 @@ public class DocumentPrintJob extends printJob {
     public String getPrintType() {
         return "Document";
     }
-    
+
     // Returns a description specific to document printing
     public String getDocumentDescription() {
         return getJobDescription()
                 + "\nCategory: " + getJobCategory()
                 + "\nPrinting Purpose: Document Printing";
     }
-    
+
     @Override
     public double getPrintingCost() {
         return getCopies() * 3.00;
     }
+
+    // Returns a document-specific printing cost summary
+    @Override
+    public String getPrintingCostSummary() {
+        return "Print Type: " + getPrintType()
+                + "\nNumber of Copies: " + getCopies()
+                + "\nPrice per Copy: ₱3.00"
+                + "\nTotal Cost: ₱" + String.format("%.2f", getPrintingCost());
+    }
+
 }
