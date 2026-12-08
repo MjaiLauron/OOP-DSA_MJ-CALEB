@@ -390,83 +390,66 @@ if (printQueue.isFull()) {
     return;
 }
 
-// Calculate the total payment
-double totalCost = job.getPrintingCost();
 
-// Ask for payment
-String paymentInput = javax.swing.JOptionPane.showInputDialog(
-        this,
-        job.getPrintingCostSummary()
-        + "\n\nEnter Amount Paid (₱):",
-        "Printing Job Payment",
-        javax.swing.JOptionPane.QUESTION_MESSAGE
-);
+        // Calculate the total payment
+        double totalCost = job.getPrintingCost();
 
-// Stop if payment is cancelled
-if (paymentInput == null) {
-    lblStatus.setText("Payment cancelled. Job was not added.");
-    return;
-}
-
-// Validate payment amount
-double amountPaid;
-
-try {
-    amountPaid = Double.parseDouble(paymentInput.trim());
-
-    if (!Double.isFinite(amountPaid)) {
-        javax.swing.JOptionPane.showMessageDialog(
+        // Ask for payment
+        String paymentInput = javax.swing.JOptionPane.showInputDialog(
                 this,
-                "Please enter a valid payment amount.",
-                "Invalid Payment",
-                javax.swing.JOptionPane.ERROR_MESSAGE
+                job.getPrintingCostSummary()
+                + "\n\nEnter Amount Paid (₱):",
+                "Printing Job Payment",
+                javax.swing.JOptionPane.QUESTION_MESSAGE
         );
-        return;
-    }
 
-    if (amountPaid < 0) {
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Payment cannot be negative.",
-                "Invalid Payment",
-                javax.swing.JOptionPane.ERROR_MESSAGE
-        );
-        return;
-    }
+        // Stop if payment is cancelled
+        if (paymentInput == null) {
+            lblStatus.setText("Payment cancelled. Job was not added.");
+            return;
+        }
 
-    if (amountPaid < totalCost) {
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Insufficient payment!\nAmount Due: ₱"
-                + String.format("%.2f", totalCost),
-                "Payment Failed",
-                javax.swing.JOptionPane.WARNING_MESSAGE
-        );
-        return;
-    }
+        // Validate payment amount
+        double amountPaid;
 
-} catch (NumberFormatException e) {
-    javax.swing.JOptionPane.showMessageDialog(
-            this,
-            "Please enter a valid payment amount.",
-            "Invalid Payment",
-            javax.swing.JOptionPane.ERROR_MESSAGE
-    );
-    return;
-}
+        try {
+            amountPaid = Double.parseDouble(paymentInput.trim());
 
-// Calculate change
-double change = amountPaid - totalCost;
+            if (!Double.isFinite(amountPaid) || amountPaid < 0) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Please enter a valid non-negative payment amount.",
+                        "Invalid Payment",
+                        javax.swing.JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
-javax.swing.JOptionPane.showMessageDialog(
-        this,
-        "PAYMENT SUCCESSFUL!\n\n"
-        + "Amount Due: ₱" + String.format("%.2f", totalCost) + "\n"
-        + "Amount Paid: ₱" + String.format("%.2f", amountPaid) + "\n"
-        + "Change: ₱" + String.format("%.2f", change),
-        "Payment Receipt",
-        javax.swing.JOptionPane.INFORMATION_MESSAGE
-);
+        } catch (NumberFormatException e) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a valid payment amount.",
+                    "Invalid Payment",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        // Create a Payment transaction object
+        Payment payment = new Payment(totalCost, amountPaid);
+
+        // Check if payment is sufficient
+        if (!payment.isPaymentSufficient()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Insufficient payment!\nAmount Due: ₱"
+                    + String.format("%.2f", payment.getAmountDue()),
+                    "Payment Failed",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
 
         // Add the job to the circular queue
         if (!printQueue.addJob(job)) {
@@ -479,6 +462,27 @@ javax.swing.JOptionPane.showMessageDialog(
             return;
         }
 
+        
+        // Calculate change using the Payment class
+        double change = payment.calculateChange();
+
+        // Display payment receipt and job confirmation
+javax.swing.JOptionPane.showMessageDialog(
+        this,
+        "PAYMENT SUCCESSFUL!\n\n"
+        + "Job ID: " + job.getJobID() + "\n"
+        + "Customer: " + job.getCustomerName() + "\n"
+        + "Print Type: " + job.getPrintType() + "\n"
+        + "Copies: " + job.getCopies() + "\n\n"
+        + "Amount Due: ₱" + String.format("%.2f", payment.getAmountDue()) + "\n"
+        + "Amount Paid: ₱" + String.format("%.2f", payment.getAmountPaid()) + "\n"
+        + "Change: ₱" + String.format("%.2f", change) + "\n\n"
+        + "Print job successfully added to the waiting queue!",
+        "Payment Receipt",
+        javax.swing.JOptionPane.INFORMATION_MESSAGE
+);
+
+        
         // Refresh the JTable
         displayWaitingJobs();
 
@@ -486,12 +490,6 @@ javax.swing.JOptionPane.showMessageDialog(
         lblStatus.setText("Print job added! Available spaces: "
                 + printQueue.getAvailableCapacity());
 
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Print job added successfully!",
-                "Success",
-                javax.swing.JOptionPane.INFORMATION_MESSAGE
-        );
 
     } catch (NumberFormatException e) {
         javax.swing.JOptionPane.showMessageDialog(
