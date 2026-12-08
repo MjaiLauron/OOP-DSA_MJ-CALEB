@@ -215,5 +215,31 @@ public class PrintQueue {
 
         return sortedJobs;
     }
+    
+    
+    // Sorts waiting print jobs by number of copies using Bubble Sort
+    public printJob[] bubbleSortByCopies() {
+
+        // Get a separate array of waiting jobs
+        printJob[] sortedJobs = getWaitingJobs();
+
+        // Perform Bubble Sort
+        for (int i = 0; i < sortedJobs.length - 1; i++) {
+
+            for (int j = 0; j < sortedJobs.length - 1 - i; j++) {
+
+                if (sortedJobs[j].getCopies()
+                        > sortedJobs[j + 1].getCopies()) {
+
+                    // Swap jobs
+                    printJob temp = sortedJobs[j];
+                    sortedJobs[j] = sortedJobs[j + 1];
+                    sortedJobs[j + 1] = temp;
+                }
+            }
+        }
+
+        return sortedJobs;
+    }
 
 }
