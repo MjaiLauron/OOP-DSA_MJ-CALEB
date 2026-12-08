@@ -9,6 +9,10 @@ public class PrintQueue {
     private int front;
     private int rear;
     private int count;
+    // Search operation statistics
+    private int totalSearches;
+    private int successfulSearches;
+    private int unsuccessfulSearches;
 
     // Constructor
     public PrintQueue() {
@@ -118,49 +122,43 @@ public class PrintQueue {
         return waitingJobs;
     }
     
-    // Searches for a print job using its job ID
-    public printJob searchJob(String jobID) {
 
-    // Check if the search input is empty
+public printJob searchJob(String jobID) {
+
+    totalSearches++;
+
     if (jobID == null || jobID.trim().isEmpty()) {
+        unsuccessfulSearches++;
         return null;
     }
 
-    // Check each waiting job one by one
     for (int i = 0; i < count; i++) {
-
-        // Get the current queue position
         int index = (front + i) % jobs.length;
 
-        // Compare the job ID
         if (jobs[index].getJobID().equalsIgnoreCase(jobID.trim())) {
+            successfulSearches++;
             return jobs[index];
         }
     }
 
-    // Return null if no matching job is found
-        return null;
-    }
-    
-    // Checks if a print job with the given Job ID exists
-    public boolean containsJob(String jobID) {
-
-    // Reuse the existing search method
-    return searchJob(jobID) != null;
+    unsuccessfulSearches++;
+    return null;
 }
-    // Removes all waiting print jobs from the queue
-    public void clearQueue() {
 
-    // Remove all stored jobs from the array
-    for (int i = 0; i < jobs.length; i++) {
-        jobs[i] = null;
-    }
+// Returns total search operations
+public int getTotalSearches() {
+    return totalSearches;
+}
 
-    // Reset the queue positions and count
-    front = 0;
-    rear = -1;
-    count = 0;
-    }
+// Returns successful searches
+public int getSuccessfulSearches() {
+    return successfulSearches;
+}
+
+// Returns unsuccessful searches
+public int getUnsuccessfulSearches() {
+    return unsuccessfulSearches;
+}
     
     
     // Sorts waiting print jobs by Job ID using Insertion Sort
@@ -240,6 +238,22 @@ public class PrintQueue {
         }
 
         return sortedJobs;
+    }
+    
+    // Checks whether a job ID already exists
+    public boolean containsJob(String jobID) {
+        return searchJob(jobID) != null;
+    }
+
+    // Clears all waiting jobs from the queue
+    public void clearQueue() {
+        for (int i = 0; i < jobs.length; i++) {
+            jobs[i] = null;
+        }
+
+        front = 0;
+        rear = -1;
+        count = 0;
     }
 
 }

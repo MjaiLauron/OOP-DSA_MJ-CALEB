@@ -65,6 +65,7 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
         btnSortByCost = new javax.swing.JButton();
         btnSortByCopies = new javax.swing.JButton();
         btnViewHistory = new javax.swing.JButton();
+        btnSearchStats = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Printing Job Scheduler");
@@ -183,9 +184,7 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
         );
         pnlWaitingJobsLayout.setVerticalGroup(
             pnlWaitingJobsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlWaitingJobsLayout.createSequentialGroup()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         pnlSearchJob.setBorder(javax.swing.BorderFactory.createTitledBorder("SEARCH PRINT JOB"));
@@ -291,6 +290,14 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
             }
         });
 
+        btnSearchStats.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnSearchStats.setText("VIEW SEARCH STATISTICS");
+        btnSearchStats.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSearchStatsActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -303,25 +310,29 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
                     .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(pnlSearchJob, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnSortJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnSortByCost, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnSortByCopies, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnDisplayJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnProcessNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(12, 12, 12)
+                                .addComponent(btnProcessNext, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(btnViewNext, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnSortJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnSortByCost, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnSortByCopies, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(btnClearQueue, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnViewHistory, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addContainerGap())))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(349, 349, 349)
+                .addComponent(btnSearchStats)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -331,8 +342,8 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(pnlJobInformation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addComponent(pnlWaitingJobs, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(pnlSearchJob, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -346,7 +357,9 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
                     .addComponent(btnSortByCost)
                     .addComponent(btnSortByCopies)
                     .addComponent(btnViewHistory))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSearchStats)
+                .addGap(24, 24, 24)
                 .addComponent(lblStatus)
                 .addGap(27, 27, 27))
         );
@@ -917,6 +930,24 @@ javax.swing.JOptionPane.showMessageDialog(
     lblStatus.setText("Displayed " + history.length + " processed jobs.");
 
     }//GEN-LAST:event_btnViewHistoryActionPerformed
+
+    private void btnSearchStatsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchStatsActionPerformed
+        // TODO add your handling code here:
+        
+    String statistics =
+            "JOB SEARCH STATISTICS\n\n"
+            + "Total Searches: " + printQueue.getTotalSearches() + "\n"
+            + "Successful Searches: " + printQueue.getSuccessfulSearches() + "\n"
+            + "Unsuccessful Searches: " + printQueue.getUnsuccessfulSearches();
+
+    javax.swing.JOptionPane.showMessageDialog(
+            this,
+            statistics,
+            "Search Statistics",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+    );
+
+    }//GEN-LAST:event_btnSearchStatsActionPerformed
         // Displays all waiting print jobs in the JTable
     private void displayWaitingJobs() {
 
@@ -975,6 +1006,7 @@ javax.swing.JOptionPane.showMessageDialog(
     private javax.swing.JButton btnDisplayJobs;
     private javax.swing.JButton btnProcessNext;
     private javax.swing.JButton btnSearchJob;
+    private javax.swing.JButton btnSearchStats;
     private javax.swing.JButton btnSortByCopies;
     private javax.swing.JButton btnSortByCost;
     private javax.swing.JButton btnSortJobs;
