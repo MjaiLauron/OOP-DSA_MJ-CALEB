@@ -62,6 +62,7 @@ private PrintQueue printQueue = new PrintQueue();
         btnViewNext = new javax.swing.JButton();
         btnClearQueue = new javax.swing.JButton();
         btnSortJobs = new javax.swing.JButton();
+        btnSortByCost = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Printing Job Scheduler");
@@ -264,6 +265,14 @@ private PrintQueue printQueue = new PrintQueue();
             }
         });
 
+        btnSortByCost.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnSortByCost.setText("SORT BY PRINTING COST");
+        btnSortByCost.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSortByCostActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -279,18 +288,19 @@ private PrintQueue printQueue = new PrintQueue();
                         .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnDisplayJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnProcessNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(btnSortJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnDisplayJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnProcessNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnViewNext, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnViewNext, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnSortByCost, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addGap(18, 18, 18)
                         .addComponent(btnClearQueue, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
-                .addGap(343, 343, 343)
-                .addComponent(btnSortJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -309,9 +319,11 @@ private PrintQueue printQueue = new PrintQueue();
                     .addComponent(btnProcessNext)
                     .addComponent(btnClearQueue)
                     .addComponent(btnViewNext))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnSortJobs)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSortJobs)
+                    .addComponent(btnSortByCost))
+                .addGap(18, 18, 18)
                 .addComponent(lblStatus)
                 .addGap(27, 27, 27))
         );
@@ -780,6 +792,32 @@ javax.swing.JOptionPane.showMessageDialog(
     lblStatus.setText("Waiting jobs sorted by Job ID using Insertion Sort.");
 
     }//GEN-LAST:event_btnSortJobsActionPerformed
+
+    private void btnSortByCostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSortByCostActionPerformed
+        // TODO add your handling code here:
+        
+    // Sort waiting jobs by printing cost
+    printJob[] sortedJobs = printQueue.selectionSortByPrintingCost();
+
+    // Clear existing table rows
+    javax.swing.table.DefaultTableModel model =
+            (javax.swing.table.DefaultTableModel) tblWaitingJobs.getModel();
+
+    model.setRowCount(0);
+
+    // Display sorted jobs
+    for (printJob job : sortedJobs) {
+        model.addRow(new Object[]{
+            job.getJobID(),
+            job.getCustomerName(),
+            job.getPrintType(),
+            job.getCopies()
+        });
+    }
+
+    lblStatus.setText("Waiting jobs sorted by printing cost using Selection Sort.");
+
+    }//GEN-LAST:event_btnSortByCostActionPerformed
         // Displays all waiting print jobs in the JTable
     private void displayWaitingJobs() {
 
@@ -838,6 +876,7 @@ javax.swing.JOptionPane.showMessageDialog(
     private javax.swing.JButton btnDisplayJobs;
     private javax.swing.JButton btnProcessNext;
     private javax.swing.JButton btnSearchJob;
+    private javax.swing.JButton btnSortByCost;
     private javax.swing.JButton btnSortJobs;
     private javax.swing.JButton btnViewNext;
     private javax.swing.JComboBox<String> cmbPrintType;

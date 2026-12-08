@@ -189,5 +189,31 @@ public class PrintQueue {
 
         return sortedJobs;
     }
+        // Sorts waiting print jobs by printing cost using Selection Sort
+    public printJob[] selectionSortByPrintingCost() {
+
+        // Get a separate array of waiting jobs
+        printJob[] sortedJobs = getWaitingJobs();
+
+        // Perform Selection Sort
+        for (int i = 0; i < sortedJobs.length - 1; i++) {
+
+            int lowestCostIndex = i;
+
+            for (int j = i + 1; j < sortedJobs.length; j++) {
+                if (sortedJobs[j].getPrintingCost()
+                        < sortedJobs[lowestCostIndex].getPrintingCost()) {
+                    lowestCostIndex = j;
+                }
+            }
+
+            // Swap jobs
+            printJob temp = sortedJobs[i];
+            sortedJobs[i] = sortedJobs[lowestCostIndex];
+            sortedJobs[lowestCostIndex] = temp;
+        }
+
+        return sortedJobs;
+    }
 
 }
