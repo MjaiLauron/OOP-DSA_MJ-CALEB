@@ -51,4 +51,28 @@ public class PriorityPrintJob extends printJob {
             return "Low Priority";
         }
     }
+    // Returns the additional fee based on priority level
+public double getPriorityFee() {
+    if (priorityLevel == 1) {
+        return 20.00;
+    } else if (priorityLevel == 2) {
+        return 10.00;
+    } else {
+        return 0.00;
+    }
+}
+
+// Calculates the total printing cost with priority fee
+@Override
+public double getPrintingCost() {
+    double printingCost;
+
+    if (printType.equals("Document")) {
+        printingCost = getCopies() * 3.00;
+    } else {
+        printingCost = getCopies() * 5.00;
+    }
+
+    return printingCost + getPriorityFee();
+}
 }
