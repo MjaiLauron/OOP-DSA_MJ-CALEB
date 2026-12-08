@@ -2,10 +2,10 @@ package MIDTERM;
 
 public class PrintReceipt {
 
-    private PriorityPrintJob job;
+    private printJob job;
 
     // Constructor
-    public PrintReceipt(PriorityPrintJob job) {
+    public PrintReceipt(printJob job) {
         if (job == null) {
             throw new IllegalArgumentException(
                 "Print job cannot be null."
@@ -15,43 +15,62 @@ public class PrintReceipt {
         this.job = job;
     }
 
-    // Generates the receipt
-    public String generateReceipt() {
+    // Generates a receipt for different types of print jobs
+public String generateReceipt() {
 
-        String receipt = "";
+    String receipt = "";
 
-        receipt += "================================\n";
-        receipt += "       PRINT JOB RECEIPT\n";
-        receipt += "================================\n";
-        receipt += "Job ID: " + job.getJobID() + "\n";
-        receipt += "Customer: " + job.getCustomerName() + "\n";
-        receipt += "Print Type: " + job.getPrintType() + "\n";
-        receipt += "Copies: " + job.getCopies() + "\n";
-        receipt += "Priority: " + job.getPriorityDescription() + "\n";
-        receipt += "Job Status: " + job.getJobStatus() + "\n";
-        receipt += "--------------------------------\n";
+    receipt += "================================\n";
+    receipt += "       PRINT JOB RECEIPT\n";
+    receipt += "================================\n";
+    receipt += "Job ID: " + job.getJobID() + "\n";
+    receipt += "Customer: " + job.getCustomerName() + "\n";
+    receipt += "Print Type: " + job.getPrintType() + "\n";
+    receipt += "Copies: " + job.getCopies() + "\n";
+
+    receipt += "--------------------------------\n";
+
+    if (job instanceof PriorityPrintJob) {
+
+        PriorityPrintJob priorityJob =
+                (PriorityPrintJob) job;
+
+        receipt += "Priority: "
+                + priorityJob.getPriorityDescription() + "\n";
+
+        receipt += "Job Status: "
+                + priorityJob.getJobStatus() + "\n";
 
         receipt += String.format(
             "Printing Cost: PHP %.2f\n",
-            job.getPrintingCost() - job.getPriorityFee()
+            job.getPrintingCost()
+                    - priorityJob.getPriorityFee()
         );
 
         receipt += String.format(
             "Priority Fee: PHP %.2f\n",
-            job.getPriorityFee()
+            priorityJob.getPriorityFee()
         );
 
-        receipt += "--------------------------------\n";
+    } else {
 
         receipt += String.format(
-            "TOTAL AMOUNT: PHP %.2f\n",
+            "Printing Cost: PHP %.2f\n",
             job.getPrintingCost()
         );
-
-        receipt += "================================\n";
-        receipt += "       Thank you!\n";
-        receipt += "================================\n";
-
-        return receipt;
     }
+
+    receipt += "--------------------------------\n";
+
+    receipt += String.format(
+        "TOTAL AMOUNT: PHP %.2f\n",
+        job.getPrintingCost()
+    );
+
+    receipt += "================================\n";
+    receipt += "       Thank you!\n";
+    receipt += "================================\n";
+
+    return receipt;
+}
 }
