@@ -24,4 +24,13 @@ public class PhotoPrintJob extends printJob {
     public double getPrintingCost() {
         return getCopies() * 5.00;
     }
+    
+    // Returns a photo-specific printing cost summary
+@Override
+public String getPrintingCostSummary() {
+    return "Print Type: " + getPrintType()
+            + "\nNumber of Copies: " + getCopies()
+            + "\nPrice per Copy: ₱5.00"
+            + "\nTotal Cost: ₱" + String.format("%.2f", getPrintingCost());
+}
 }

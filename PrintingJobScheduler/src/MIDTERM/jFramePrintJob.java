@@ -105,8 +105,7 @@ private PrintQueue printQueue = new PrintQueue();
             pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlJobInformationLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(btnAddJob, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(pnlJobInformationLayout.createSequentialGroup()
                         .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(lblPrintType, javax.swing.GroupLayout.DEFAULT_SIZE, 90, Short.MAX_VALUE)
@@ -114,12 +113,9 @@ private PrintQueue printQueue = new PrintQueue();
                         .addGap(18, 18, 18)
                         .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(cmbPrintType, 0, 227, Short.MAX_VALUE)
-                            .addComponent(txtJobID))))
+                            .addComponent(txtJobID)))
+                    .addComponent(btnAddJob, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlJobInformationLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnClearFields, javax.swing.GroupLayout.PREFERRED_SIZE, 335, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(99, 99, 99))
                     .addGroup(pnlJobInformationLayout.createSequentialGroup()
                         .addGap(103, 103, 103)
                         .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -128,8 +124,11 @@ private PrintQueue printQueue = new PrintQueue();
                         .addGap(18, 18, 18)
                         .addGroup(pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(txtCustomerName, javax.swing.GroupLayout.DEFAULT_SIZE, 227, Short.MAX_VALUE)
-                            .addComponent(txtCopies))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(txtCopies)))
+                    .addGroup(pnlJobInformationLayout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnClearFields, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnlJobInformationLayout.setVerticalGroup(
             pnlJobInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -485,10 +484,10 @@ private PrintQueue printQueue = new PrintQueue();
     private void btnViewNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewNextActionPerformed
         // TODO add your handling code here:
         // Get the next waiting job without removing it
-printJob nextJob = printQueue.peekNextJob();
+    printJob nextJob = printQueue.peekNextJob();
 
-// Check if the queue is empty
-if (nextJob == null) {
+        // Check if the queue is empty
+    if (nextJob == null) {
     lblStatus.setText("No waiting print jobs.");
 
     javax.swing.JOptionPane.showMessageDialog(
@@ -496,8 +495,8 @@ if (nextJob == null) {
             "The print queue is empty!",
             "No Jobs Available",
             javax.swing.JOptionPane.INFORMATION_MESSAGE
-    );
-} else {
+        );
+    } else {
     lblStatus.setText("Next job: " + nextJob.getJobID());
 
     javax.swing.JOptionPane.showMessageDialog(
@@ -506,11 +505,12 @@ if (nextJob == null) {
             + "Job ID: " + nextJob.getJobID() + "\n"
             + "Customer: " + nextJob.getCustomerName() + "\n"
             + "Print Type: " + nextJob.getPrintType() + "\n"
-            + "Copies: " + nextJob.getCopies(),
+            + "Copies: " + nextJob.getCopies() + "\n\n"
+            + nextJob.getPrintingCostSummary(),
             "Next Waiting Job",
             javax.swing.JOptionPane.INFORMATION_MESSAGE
-    );
-}
+        );
+      }
     }//GEN-LAST:event_btnViewNextActionPerformed
 
     private void btnSearchJobActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchJobActionPerformed
