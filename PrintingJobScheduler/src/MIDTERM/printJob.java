@@ -1,7 +1,7 @@
 
 package MIDTERM;
 
-public class printJob {
+public abstract class printJob {
 
     // Private attributes
     private String jobID;
