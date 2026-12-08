@@ -378,6 +378,95 @@ private PrintQueue printQueue = new PrintQueue();
         } else {
             job = new PhotoPrintJob(jobID, customerName, copies);
         }
+        
+        // Check if the queue is full before accepting payment
+if (printQueue.isFull()) {
+    javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "The print queue is full!",
+            "Queue Full",
+            javax.swing.JOptionPane.WARNING_MESSAGE
+    );
+    return;
+}
+
+// Calculate the total payment
+double totalCost = job.getPrintingCost();
+
+// Ask for payment
+String paymentInput = javax.swing.JOptionPane.showInputDialog(
+        this,
+        job.getPrintingCostSummary()
+        + "\n\nEnter Amount Paid (₱):",
+        "Printing Job Payment",
+        javax.swing.JOptionPane.QUESTION_MESSAGE
+);
+
+// Stop if payment is cancelled
+if (paymentInput == null) {
+    lblStatus.setText("Payment cancelled. Job was not added.");
+    return;
+}
+
+// Validate payment amount
+double amountPaid;
+
+try {
+    amountPaid = Double.parseDouble(paymentInput.trim());
+
+    if (!Double.isFinite(amountPaid)) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Please enter a valid payment amount.",
+                "Invalid Payment",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    if (amountPaid < 0) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Payment cannot be negative.",
+                "Invalid Payment",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    if (amountPaid < totalCost) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Insufficient payment!\nAmount Due: ₱"
+                + String.format("%.2f", totalCost),
+                "Payment Failed",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+} catch (NumberFormatException e) {
+    javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Please enter a valid payment amount.",
+            "Invalid Payment",
+            javax.swing.JOptionPane.ERROR_MESSAGE
+    );
+    return;
+}
+
+// Calculate change
+double change = amountPaid - totalCost;
+
+javax.swing.JOptionPane.showMessageDialog(
+        this,
+        "PAYMENT SUCCESSFUL!\n\n"
+        + "Amount Due: ₱" + String.format("%.2f", totalCost) + "\n"
+        + "Amount Paid: ₱" + String.format("%.2f", amountPaid) + "\n"
+        + "Change: ₱" + String.format("%.2f", change),
+        "Payment Receipt",
+        javax.swing.JOptionPane.INFORMATION_MESSAGE
+);
 
         // Add the job to the circular queue
         if (!printQueue.addJob(job)) {
