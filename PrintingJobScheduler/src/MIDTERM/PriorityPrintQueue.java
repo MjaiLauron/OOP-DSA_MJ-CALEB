@@ -13,7 +13,7 @@ public class PriorityPrintQueue {
     }
 
     // Add a job according to its priority
-    public void addJob(PriorityPrintJob job) {
+    public boolean addJob(PriorityPrintJob job) {
 
         if (count == jobs.length) {
             throw new IllegalStateException("Priority queue is full.");
@@ -34,9 +34,21 @@ public class PriorityPrintQueue {
         }
 
         jobs[position] = job;
-        count++;
+count++;
+
+return true;
+    }
+    
+    // View the next priority job without removing it
+public PriorityPrintJob peekNextJob() {
+
+    if (count == 0) {
+        return null;
     }
 
+    return jobs[0];
+}
+    
     // Process the highest-priority job
     public PriorityPrintJob processNextJob() {
 
@@ -79,4 +91,32 @@ public class PriorityPrintQueue {
     public int getCount() {
         return count;
     }
+
+public boolean containsJob(String jobID) {
+    for (int i = 0; i < count; i++) {
+        if (jobs[i].getJobID().equalsIgnoreCase(jobID)) {
+            return true;
+        }
+    }
+    return false;
 }
+public PriorityPrintJob[] getWaitingJobs() {
+    PriorityPrintJob[] waitingJobs = new PriorityPrintJob[count];
+
+    for (int i = 0; i < count; i++) {
+        waitingJobs[i] = jobs[i];
+    }
+
+    return waitingJobs;
+}
+// Clear all waiting priority jobs
+public void clearQueue() {
+
+    for (int i = 0; i < count; i++) {
+        jobs[i] = null;
+    }
+
+    count = 0;
+}
+}
+

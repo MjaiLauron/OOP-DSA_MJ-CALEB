@@ -30,10 +30,10 @@ public class PrintQueue {
         if (job == null) {
             return false;
         }
-        // Check if the job ID already exists
-        if (searchJob(job.getJobID()) != null) {
-            return false;
-        }
+        // Check if the job ID already exists without changing search statistics
+if (containsJob(job.getJobID())) {
+    return false;
+}
 
         // Check if the queue is full
         if (count == jobs.length) {
@@ -241,9 +241,23 @@ public int getUnsuccessfulSearches() {
     }
     
     // Checks whether a job ID already exists
-    public boolean containsJob(String jobID) {
-        return searchJob(jobID) != null;
+    // Checks whether a job ID already exists without recording a search
+public boolean containsJob(String jobID) {
+
+    if (jobID == null || jobID.trim().isEmpty()) {
+        return false;
     }
+
+    for (int i = 0; i < count; i++) {
+        int index = (front + i) % jobs.length;
+
+        if (jobs[index].getJobID().equalsIgnoreCase(jobID.trim())) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
     // Clears all waiting jobs from the queue
     public void clearQueue() {

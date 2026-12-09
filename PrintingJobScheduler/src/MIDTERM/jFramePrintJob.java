@@ -11,8 +11,14 @@ package MIDTERM;
 public class jFramePrintJob extends javax.swing.JFrame {
     
 // Creates the circular print queue
+// Creates the circular print queue
 private PrintQueue printQueue = new PrintQueue();
+private PriorityPrintQueue priorityPrintQueue = new PriorityPrintQueue();
 private ProcessedJobStack processedJobStack = new ProcessedJobStack();
+// Search statistics for both queues combined
+private int totalSearches = 0;
+private int successfulSearches = 0;
+private int unsuccessfulSearches = 0;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(jFramePrintJob.class.getName());
 
     /**
@@ -423,7 +429,8 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
         }
 
         // Check if the Job ID already exists
-        if (printQueue.containsJob(jobID)) {
+        if (printQueue.containsJob(jobID)
+        || priorityPrintQueue.containsJob(jobID)) {
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Job ID already exists!",
@@ -433,25 +440,48 @@ private ProcessedJobStack processedJobStack = new ProcessedJobStack();
             return;
         }
 
-        // Create the appropriate print job
         printJob job;
 
-        if (printType.equals("Document")) {
-            job = new DocumentPrintJob(jobID, customerName, copies);
-        } else {
-            job = new PhotoPrintJob(jobID, customerName, copies);
-        }
-        
-        // Check if the queue is full before accepting payment
-if (printQueue.isFull()) {
-    javax.swing.JOptionPane.showMessageDialog(
-            this,
-            "The print queue is full!",
-            "Queue Full",
-            javax.swing.JOptionPane.WARNING_MESSAGE
-    );
+String[] priorityOptions = {
+    "Normal",
+    "High Priority",
+    "Medium Priority",
+    "Low Priority"
+};
+
+int priorityChoice = javax.swing.JOptionPane.showOptionDialog(
+    this,
+    "Select the print job priority:",
+    "Print Job Priority",
+    javax.swing.JOptionPane.DEFAULT_OPTION,
+    javax.swing.JOptionPane.QUESTION_MESSAGE,
+    null,
+    priorityOptions,
+    priorityOptions[0]
+);
+
+if (priorityChoice == -1) {
     return;
 }
+
+if (priorityChoice == 0) {
+    if (printType.equals("Document")) {
+        job = new DocumentPrintJob(jobID, customerName, copies);
+    } else {
+        job = new PhotoPrintJob(jobID, customerName, copies);
+    }
+} else {
+    int priorityLevel = priorityChoice;
+
+    job = new PriorityPrintJob(
+        jobID,
+        customerName,
+        copies,
+        printType,
+        priorityLevel
+    );
+}
+
 
 
         // Calculate the total payment
@@ -514,40 +544,57 @@ if (printQueue.isFull()) {
         }
 
 
-        // Add the job to the circular queue
-        if (!printQueue.addJob(job)) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Unable to add job. The queue may be full.",
-                    "Queue Error",
-                    javax.swing.JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
+
+// Add the job to the appropriate queue
+if (job instanceof PriorityPrintJob) {
+
+    if (!priorityPrintQueue.addJob((PriorityPrintJob) job)) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Unable to add priority job. The priority queue may be full.",
+                "Queue Error",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+} else {
+
+    if (!printQueue.addJob(job)) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Unable to add job. The normal queue may be full.",
+                "Queue Error",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+}
+
 
         
-        // Calculate change using the Payment class
-        double change = payment.calculateChange();
+        
+// Calculate change using the Payment class
+double change = payment.calculateChange();
 
-        // Display payment receipt and job confirmation
+// Generate Caleb's print receipt
+PrintReceipt receipt = new PrintReceipt(job);
+
+// Add payment details to the generated receipt
+String receiptText = receipt.generateReceipt()
+        + "\nAmount Paid: PHP "
+        + String.format("%.2f", payment.getAmountPaid())
+        + "\nChange: PHP "
+        + String.format("%.2f", change)
+        + "\n\nPAYMENT SUCCESSFUL!";
+
+// Display the receipt
 javax.swing.JOptionPane.showMessageDialog(
         this,
-        "PAYMENT SUCCESSFUL!\n\n"
-        + "Job ID: " + job.getJobID() + "\n"
-        + "Customer: " + job.getCustomerName() + "\n"
-        + "Print Type: " + job.getPrintType() + "\n"
-        + "Copies: " + job.getCopies() + "\n\n"
-        + "Amount Due: ₱" + String.format("%.2f", payment.getAmountDue()) + "\n"
-        + "Amount Paid: ₱" + String.format("%.2f", payment.getAmountPaid()) + "\n"
-        + "Change: ₱" + String.format("%.2f", change) + "\n\n"
-        + "Print job successfully added to the waiting queue!",
-        "Payment Receipt",
+        receiptText,
+        "Print Job Receipt",
         javax.swing.JOptionPane.INFORMATION_MESSAGE
-);
-
-        
-        // Refresh the JTable
-        displayWaitingJobs();
+);      
 
         // Update status
         lblStatus.setText("Print job added! Available spaces: "
@@ -573,54 +620,57 @@ javax.swing.JOptionPane.showMessageDialog(
     }//GEN-LAST:event_btnAddJobActionPerformed
 
     private void btnDisplayJobsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDisplayJobsActionPerformed
-    // Display all waiting print jobs in the JTable
+    // Display all waiting jobs
     displayWaitingJobs();
 
-    // Get queue statistics
-    int totalJobs = printQueue.getJobCount();
-    int availableCapacity = printQueue.getAvailableCapacity();
+    // Get jobs from both queues
+    printJob[] normalJobs = printQueue.getWaitingJobs();
+    PriorityPrintJob[] priorityJobs = priorityPrintQueue.getWaitingJobs();
 
-    // Initialize job counters
+    int totalJobs = normalJobs.length + priorityJobs.length;
     int documentJobs = 0;
     int photoJobs = 0;
     int totalCopies = 0;
 
-    // Get all waiting jobs
-    printJob[] waitingJobs = printQueue.getWaitingJobs();
-
-    // Count job types and total copies
-    for (printJob job : waitingJobs) {
-        if (job != null) {
-            if (job.getPrintType().equals("Document")) {
-                documentJobs++;
-            } else if (job.getPrintType().equals("Photo")) {
-                photoJobs++;
-            }
-
-            totalCopies += job.getCopies();
+    // Count normal jobs
+    for (printJob job : normalJobs) {
+        if (job.getPrintType().equals("Document")) {
+            documentJobs++;
+        } else if (job.getPrintType().equals("Photo")) {
+            photoJobs++;
         }
+
+        totalCopies += job.getCopies();
     }
 
-    // Determine queue status
-    String queueStatus;
+    // Count priority jobs
+    for (PriorityPrintJob job : priorityJobs) {
+        if (job.getPrintType().equals("Document")) {
+            documentJobs++;
+        } else if (job.getPrintType().equals("Photo")) {
+            photoJobs++;
+        }
 
-    if (printQueue.isEmpty()) {
-        queueStatus = "Empty";
-    } else if (printQueue.isFull()) {
-        queueStatus = "Full";
-    } else {
-        queueStatus = "Available";
+        totalCopies += job.getCopies();
     }
 
-    // Display the detailed queue summary
+    int availableCapacity = printQueue.getAvailableCapacity();
+
+    String queueStatus = totalJobs == 0
+            ? "Empty"
+            : "Available";
+
+    // Display summary
     javax.swing.JOptionPane.showMessageDialog(
             this,
             "QUEUE SUMMARY REPORT\n\n"
             + "Total Waiting Jobs: " + totalJobs + "\n"
+            + "Normal Jobs: " + normalJobs.length + "\n"
+            + "Priority Jobs: " + priorityJobs.length + "\n"
             + "Document Jobs: " + documentJobs + "\n"
             + "Photo Jobs: " + photoJobs + "\n"
             + "Total Copies: " + totalCopies + "\n"
-            + "Available Capacity: " + availableCapacity + "\n"
+            + "Normal Queue Available Capacity: " + availableCapacity + "\n"
             + "Queue Status: " + queueStatus,
             "Queue Summary Report",
             javax.swing.JOptionPane.INFORMATION_MESSAGE
@@ -634,7 +684,13 @@ javax.swing.JOptionPane.showMessageDialog(
     private void btnViewNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewNextActionPerformed
         // TODO add your handling code here:
         // Get the next waiting job without removing it
-    printJob nextJob = printQueue.peekNextJob();
+    printJob nextJob;
+
+if (!priorityPrintQueue.isEmpty()) {
+    nextJob = priorityPrintQueue.peekNextJob();
+} else {
+    nextJob = printQueue.peekNextJob();
+}
 
         // Check if the queue is empty
     if (nextJob == null) {
@@ -664,8 +720,8 @@ javax.swing.JOptionPane.showMessageDialog(
     }//GEN-LAST:event_btnViewNextActionPerformed
 
     private void btnSearchJobActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchJobActionPerformed
-        // TODO add your handling code here:
-        // Get the Job ID entered by the user
+
+    // Get the Job ID entered by the user
     String jobID = txtSearchJobID.getText().trim();
 
     // Check if the search field is empty
@@ -679,24 +735,62 @@ javax.swing.JOptionPane.showMessageDialog(
         return;
     }
 
-    // Search for the job in the waiting queue
-    printJob foundJob = printQueue.searchJob(jobID);
+    totalSearches++;
 
-    // Display the search result
+    printJob foundJob = null;
+
+    // Search normal queue
+    printJob[] normalJobs = printQueue.getWaitingJobs();
+
+    for (printJob job : normalJobs) {
+        if (job.getJobID().equalsIgnoreCase(jobID)) {
+            foundJob = job;
+            break;
+        }
+    }
+
+    // Search priority queue if not found
+    if (foundJob == null) {
+        PriorityPrintJob[] priorityJobs =
+                priorityPrintQueue.getWaitingJobs();
+
+        for (PriorityPrintJob job : priorityJobs) {
+            if (job.getJobID().equalsIgnoreCase(jobID)) {
+                foundJob = job;
+                break;
+            }
+        }
+    }
+
     if (foundJob != null) {
+
+        successfulSearches++;
+
+        String priorityInfo = "";
+
+        if (foundJob instanceof PriorityPrintJob) {
+            priorityInfo = "\nPriority: "
+                    + ((PriorityPrintJob) foundJob).getPriorityDescription();
+        }
+
         javax.swing.JOptionPane.showMessageDialog(
                 this,
                 "Print Job Found!\n\n"
                 + "Job ID: " + foundJob.getJobID() + "\n"
                 + "Customer Name: " + foundJob.getCustomerName() + "\n"
                 + "Print Type: " + foundJob.getPrintType() + "\n"
-                + "Copies: " + foundJob.getCopies(),
+                + "Copies: " + foundJob.getCopies()
+                + priorityInfo,
                 "Search Result",
                 javax.swing.JOptionPane.INFORMATION_MESSAGE
         );
 
-        lblStatus.setText("Job " + jobID + " found in the waiting queue.");
+        lblStatus.setText("Job " + jobID + " found.");
+
     } else {
+
+        unsuccessfulSearches++;
+
         javax.swing.JOptionPane.showMessageDialog(
                 this,
                 "No print job found with ID: " + jobID,
@@ -712,9 +806,20 @@ javax.swing.JOptionPane.showMessageDialog(
         // TODO add your handling code here:
         
         // Process the next print job in the queue
-    printJob processedJob = printQueue.processNextJob();
+        printJob processedJob;
 
-    // Check if the queue is empty
+    // Process priority jobs first
+    if (!priorityPrintQueue.isEmpty()) {
+        
+        processedJob = priorityPrintQueue.processNextJob();
+
+        ((PriorityPrintJob) processedJob).setJobStatus("Completed");
+
+    } else {
+                processedJob = printQueue.processNextJob();
+    }
+    
+        // Check if there are waiting jobs
     if (processedJob == null) {
         javax.swing.JOptionPane.showMessageDialog(
                 this,
@@ -726,13 +831,11 @@ javax.swing.JOptionPane.showMessageDialog(
         lblStatus.setText("No waiting print jobs available.");
         return;
     }
-
-    // Push the processed job into the stack
+    // Save processed job in history
     processedJobStack.push(processedJob);
 
-    // Update the waiting jobs table
+    // Refresh the table
     displayWaitingJobs();
-
 
     // Display the processed job details
     javax.swing.JOptionPane.showMessageDialog(
@@ -767,9 +870,10 @@ javax.swing.JOptionPane.showMessageDialog(
     }//GEN-LAST:event_btnClearFieldsActionPerformed
 
     private void btnClearQueueActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearQueueActionPerformed
-        // TODO add your handling code here:
-        // Check if the queue is already empty
-    if (printQueue.isEmpty()) {
+
+    // Check if both queues are empty
+    if (printQueue.isEmpty() && priorityPrintQueue.isEmpty()) {
+
         javax.swing.JOptionPane.showMessageDialog(
                 this,
                 "There are no waiting print jobs to clear.",
@@ -781,7 +885,7 @@ javax.swing.JOptionPane.showMessageDialog(
         return;
     }
 
-    // Ask for confirmation before clearing the queue
+    // Ask for confirmation
     int choice = javax.swing.JOptionPane.showConfirmDialog(
             this,
             "Are you sure you want to remove all waiting print jobs?",
@@ -790,16 +894,18 @@ javax.swing.JOptionPane.showMessageDialog(
             javax.swing.JOptionPane.WARNING_MESSAGE
     );
 
-    // Clear the queue if the user selects YES
+    // Clear both queues if YES is selected
     if (choice == javax.swing.JOptionPane.YES_OPTION) {
+
         printQueue.clearQueue();
+        priorityPrintQueue.clearQueue();
 
         // Refresh the waiting jobs table
         displayWaitingJobs();
 
         javax.swing.JOptionPane.showMessageDialog(
                 this,
-                "All waiting print jobs have been cleared.",
+                "All normal and priority waiting jobs have been cleared.",
                 "Queue Cleared",
                 javax.swing.JOptionPane.INFORMATION_MESSAGE
         );
@@ -811,19 +917,55 @@ javax.swing.JOptionPane.showMessageDialog(
     private void btnSortJobsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSortJobsActionPerformed
         // TODO add your handling code here:
         
-    // Sort waiting jobs using Insertion Sort
-    printJob[] sortedJobs = printQueue.insertionSortByJobID();
+    // Get jobs from both queues
+    printJob[] normalJobs = printQueue.getWaitingJobs();
+    PriorityPrintJob[] priorityJobs = priorityPrintQueue.getWaitingJobs();
 
-    // Clear the existing table rows
+    // Combine both queues into one array
+    int totalJobs = normalJobs.length + priorityJobs.length;
+    printJob[] allJobs = new printJob[totalJobs];
+
+    int index = 0;
+
+    for (printJob job : normalJobs) {
+        allJobs[index++] = job;
+    }
+
+    for (PriorityPrintJob job : priorityJobs) {
+        allJobs[index++] = job;
+    }
+    // Sort all jobs using Insertion Sort
+    for (int i = 1; i < allJobs.length; i++) {
+
+        printJob key = allJobs[i];
+        int j = i - 1;
+
+        while (j >= 0 &&
+                allJobs[j].getJobID().compareToIgnoreCase(key.getJobID()) > 0) {
+
+            allJobs[j + 1] = allJobs[j];
+            j--;
+        }
+
+        allJobs[j + 1] = key;
+    }
+    // Display sorted jobs
     javax.swing.table.DefaultTableModel model =
             (javax.swing.table.DefaultTableModel) tblWaitingJobs.getModel();
 
     model.setRowCount(0);
 
-    // Display sorted jobs
-    for (printJob job : sortedJobs) {
+    for (printJob job : allJobs) {
+
+        String jobID = job.getJobID();
+
+        if (job instanceof PriorityPrintJob) {
+            jobID += " (" +
+                    ((PriorityPrintJob) job).getPriorityDescription() + ")";
+        }
+
         model.addRow(new Object[]{
-            job.getJobID(),
+            jobID,
             job.getCustomerName(),
             job.getPrintType(),
             job.getCopies()
@@ -835,10 +977,43 @@ javax.swing.JOptionPane.showMessageDialog(
     }//GEN-LAST:event_btnSortJobsActionPerformed
 
     private void btnSortByCostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSortByCostActionPerformed
-        // TODO add your handling code here:
-        
-    // Sort waiting jobs by printing cost
-    printJob[] sortedJobs = printQueue.selectionSortByPrintingCost();
+    // Get jobs from both queues
+    printJob[] normalJobs = printQueue.getWaitingJobs();
+    PriorityPrintJob[] priorityJobs = priorityPrintQueue.getWaitingJobs();
+
+    // Combine both queues into one array
+    int totalJobs = normalJobs.length + priorityJobs.length;
+    printJob[] allJobs = new printJob[totalJobs];
+
+    int index = 0;
+
+    for (printJob job : normalJobs) {
+        allJobs[index++] = job;
+    }
+
+    for (PriorityPrintJob job : priorityJobs) {
+        allJobs[index++] = job;
+    }
+
+    // Perform Selection Sort by printing cost
+    for (int i = 0; i < allJobs.length - 1; i++) {
+
+        int lowestCostIndex = i;
+
+        for (int j = i + 1; j < allJobs.length; j++) {
+
+            if (allJobs[j].getPrintingCost()
+                    < allJobs[lowestCostIndex].getPrintingCost()) {
+
+                lowestCostIndex = j;
+            }
+        }
+
+        // Swap jobs
+        printJob temp = allJobs[i];
+        allJobs[i] = allJobs[lowestCostIndex];
+        allJobs[lowestCostIndex] = temp;
+    }
 
     // Clear existing table rows
     javax.swing.table.DefaultTableModel model =
@@ -847,9 +1022,17 @@ javax.swing.JOptionPane.showMessageDialog(
     model.setRowCount(0);
 
     // Display sorted jobs
-    for (printJob job : sortedJobs) {
+    for (printJob job : allJobs) {
+
+        String jobID = job.getJobID();
+
+        if (job instanceof PriorityPrintJob) {
+            jobID += " (" +
+                    ((PriorityPrintJob) job).getPriorityDescription() + ")";
+        }
+
         model.addRow(new Object[]{
-            job.getJobID(),
+            jobID,
             job.getCustomerName(),
             job.getPrintType(),
             job.getCopies()
@@ -861,26 +1044,61 @@ javax.swing.JOptionPane.showMessageDialog(
     }//GEN-LAST:event_btnSortByCostActionPerformed
 
     private void btnSortByCopiesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSortByCopiesActionPerformed
-        // TODO add your handling code here:
-        
-    // Sort waiting jobs by number of copies
-    printJob[] sortedJobs = printQueue.bubbleSortByCopies();
+// Get jobs from both queues
+printJob[] normalJobs = printQueue.getWaitingJobs();
+PriorityPrintJob[] priorityJobs = priorityPrintQueue.getWaitingJobs();
 
-    // Clear existing table rows
-    javax.swing.table.DefaultTableModel model =
-            (javax.swing.table.DefaultTableModel) tblWaitingJobs.getModel();
+// Combine both queues
+int totalJobs = normalJobs.length + priorityJobs.length;
+printJob[] allJobs = new printJob[totalJobs];
 
-    model.setRowCount(0);
+int index = 0;
 
-    // Display sorted jobs
-    for (printJob job : sortedJobs) {
-        model.addRow(new Object[]{
-            job.getJobID(),
-            job.getCustomerName(),
-            job.getPrintType(),
-            job.getCopies()
-        });
+for (printJob job : normalJobs) {
+    allJobs[index++] = job;
+}
+
+for (PriorityPrintJob job : priorityJobs) {
+    allJobs[index++] = job;
+}
+
+// Perform Bubble Sort by number of copies
+for (int i = 0; i < allJobs.length - 1; i++) {
+
+    for (int j = 0; j < allJobs.length - 1 - i; j++) {
+
+        if (allJobs[j].getCopies() > allJobs[j + 1].getCopies()) {
+
+            printJob temp = allJobs[j];
+            allJobs[j] = allJobs[j + 1];
+            allJobs[j + 1] = temp;
+        }
     }
+}
+
+// Clear existing table rows
+javax.swing.table.DefaultTableModel model =
+        (javax.swing.table.DefaultTableModel) tblWaitingJobs.getModel();
+
+model.setRowCount(0);
+
+// Display sorted jobs
+for (printJob job : allJobs) {
+
+    String jobID = job.getJobID();
+
+    if (job instanceof PriorityPrintJob) {
+        jobID += " (" +
+                ((PriorityPrintJob) job).getPriorityDescription() + ")";
+    }
+
+    model.addRow(new Object[]{
+        jobID,
+        job.getCustomerName(),
+        job.getPrintType(),
+        job.getCopies()
+    });
+}
 
     lblStatus.setText("Waiting jobs sorted by number of copies using Bubble Sort.");
 
@@ -936,9 +1154,9 @@ javax.swing.JOptionPane.showMessageDialog(
         
     String statistics =
             "JOB SEARCH STATISTICS\n\n"
-            + "Total Searches: " + printQueue.getTotalSearches() + "\n"
-            + "Successful Searches: " + printQueue.getSuccessfulSearches() + "\n"
-            + "Unsuccessful Searches: " + printQueue.getUnsuccessfulSearches();
+            + "Total Searches: " + totalSearches + "\n"
+            + "Successful Searches: " + successfulSearches + "\n"
+            + "Unsuccessful Searches: " + unsuccessfulSearches;
 
     javax.swing.JOptionPane.showMessageDialog(
             this,
@@ -957,16 +1175,31 @@ javax.swing.JOptionPane.showMessageDialog(
     // Remove old table rows
     model.setRowCount(0);
 
-    // Get all waiting jobs from the circular queue
-    printJob[] waitingJobs = printQueue.getWaitingJobs();
+    // Display normal waiting jobs
+    printJob[] normalJobs = printQueue.getWaitingJobs();
 
-    // Display each job in the table
     for (int i = 0; i < printQueue.getJobCount(); i++) {
 
-        printJob job = waitingJobs[i];
+        printJob job = normalJobs[i];
 
         model.addRow(new Object[]{
             job.getJobID(),
+            job.getCustomerName(),
+            job.getPrintType(),
+            job.getCopies()
+        });
+    }
+
+    // Display priority waiting jobs
+    PriorityPrintJob[] priorityJobs =
+            priorityPrintQueue.getWaitingJobs();
+
+    for (int i = 0; i < priorityPrintQueue.getCount(); i++) {
+
+        PriorityPrintJob job = priorityJobs[i];
+
+        model.addRow(new Object[]{
+            job.getJobID() + " (" + job.getPriorityDescription() + ")",
             job.getCustomerName(),
             job.getPrintType(),
             job.getCopies()
